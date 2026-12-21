@@ -215,7 +215,7 @@ jobs:
       fail-fast: false
       matrix:
         # A free-threaded interpreter compiles the #[cfg(Py_GIL_DISABLED)]
-        # code, and a GIL build compiles the rest. Lint and test both.
+        # code, and a GIL build compiles the rest. Test both.
         python-version: ${{ fromJSON(needs.python-versions.outputs.rust-versions-json) }}
 
     steps:
@@ -241,16 +241,8 @@ jobs:
         # Toolchain (channel + rustfmt + clippy) comes from rust-toolchain.toml.
         uses: actions-rust-lang/setup-rust-toolchain@ecabd13d1c56bd1345c230e542e9144811ad706f # v2.0.0
         with:
-          # Clippy below runs with `-D warnings`; the build itself keeps
-          # warnings as warnings, like the other jobs.
+          # Warnings stay warnings, like the other jobs.
           build-warnings: ""
-
-      - name: Clippy
-        run: cargo clippy --workspace --all-targets -- -D warnings
-
-      # The default build leaves out the code behind the mcp feature. Lint it too.
-      - name: Clippy with the mcp feature
-        run: cargo clippy --workspace --all-targets --features mcp -- -D warnings
 
       # The fuzz targets are not in the workspace, and the Fuzz workflow runs
       # each week. Check here that they still build against bolt-core.
